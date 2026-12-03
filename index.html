@@ -62,68 +62,51 @@
     .card.multi .glyph{white-space:nowrap;font-size:min(32px,calc(94cqw / var(--letters)));line-height:1.15}
     .card.roman .glyph{font-family:Arial,sans-serif;font-weight:700;font-size:min(22px,42cqw,calc(92cqw / var(--letters)));line-height:1.1;white-space:nowrap}
     #word-hint{font-size:14px;font-weight:500;color:#6b7280;margin:4px 0 8px}
+
+:root{--accent:#193455;--wash:#f4f7fb;--tray:#e8f5ef;--tint:#cedbef}
+body{background:var(--wash)}header,button.primary{background:var(--accent)}header{flex-wrap:nowrap}header h1{font-size:clamp(18px,3vw,24px)}#gear{font:25px/1 system-ui;background:transparent;color:white;border-color:#ffffff70;padding:7px 10px}
+.toolbar,.board-scroll{border-color:var(--tint)}.play-area,#sheet{background:var(--wash)}#found-zone{background:var(--tray);border-color:var(--accent);color:var(--accent)}
+#reset,#roman[aria-pressed=true],#unlock,#done{color:white;background:var(--accent)}#reset{margin-left:auto}.settings-panel{display:grid;gap:14px;background:white;padding:24px}.settings-panel h2{margin:0 0 6px;color:var(--accent)}.settings-panel label{justify-content:space-between;gap:12px}.settings-panel select{max-width:64%;min-width:5em}.settings-panel textarea{width:100%;height:8em}.settings-panel p{margin:0;line-height:1.5}.settings-panel p:empty{display:none}.settings-panel .status{color:var(--accent);width:max-content}.settings-panel .modal-actions{margin-top:0}#wrong,#room-error{color:#ab2525}
+.word-picture{position:relative}.word-picture img{position:absolute;inset:0;object-fit:contain}.word-picture a{position:absolute;right:3px;bottom:3px;padding:2px 6px;background:#fffffff2;border-radius:4px;color:#294466;font:11px system-ui}.word-picture span{padding:5px}.card{user-select:none;-webkit-touch-callout:none;-webkit-user-select:none}.ghost{pointer-events:none!important}.card .glyph{pointer-events:none}
+@media(max-width:480px){.toolbar{gap:5px}.toolbar button{padding:8px;font-size:12px}#reset{margin-left:0}.settings-panel{padding:16px}}
+
   </style>
 </head>
 <body>
-<header>
-  <div><h1>🔎 Hiragana Detective</h1></div>
-  <div class="status"><span class="dot" id="status-dot"></span><span id="status">Local practice</span></div>
-</header>
-<main>
-  <div class="toolbar">
-    <label>Script <select id="script"><option value="hira">Hiragana</option><option value="kata">Katakana</option></select></label>
-    <label>Practice range
+<header><h1>🔎 <span data-t="title"></span></h1><button id="gear" data-aria="settings">⚙</button></header>
+<main><div class="toolbar"><button id="shuffle" data-t="shuffle"></button><button id="all-open" data-t="kana"></button><button id="roman" data-t="roman"></button><button id="reset" data-t="new"></button></div>
+  <div class="intro">
+    <div class="clue"><strong data-t="instruction"></strong><p id="word-hint" lang="en" aria-live="polite"></p></div>
+    <div class="word-picture empty" id="picture" aria-live="polite"></div>
+    <div class="score" id="score" role="status" aria-live="polite"></div>
+  </div>
+  <div class="board-scroll"><div id="board"><div class="play-area"><div id="sheet" data-aria="slots"></div><div id="outside" data-slot="-1" role="group" data-aria="loose"></div></div><div id="found-zone"><div class="zone-title"><span data-t="table"></span></div><div class="tray"></div></div></div></div>
+</main>
+<dialog id="lock"><form id="login" class="settings-panel"><h2 data-t="settings"></h2><label><span data-t="password"></span><input id="pass" type="password" required autocomplete="off"></label><p id="wrong" role="alert"></p><div class="modal-actions"><button type="button" id="cancel" data-t="close"></button><button id="unlock" data-t="open"></button></div></form></dialog><dialog id="settings-host"><div id="prefs" class="settings-panel"><h2 data-t="settings"></h2><label><span data-t="language"></span><select id="lang"><option value="0">日本語</option><option value="1">English</option><option value="2">简体中文</option><option value="3">繁體中文</option><option value="4">Español</option><option value="5">Français</option><option value="6">Deutsch</option></select></label><label><span data-t="palette"></span><select id="theme"><option data-t="theme0" value="0"></option><option data-t="theme1" value="1"></option><option data-t="theme2" value="2"></option><option data-t="theme3" value="3"></option><option data-t="theme4" value="4"></option><option data-t="theme5" value="5"></option><option data-t="theme6" value="6"></option><option data-t="theme7" value="7"></option><option data-t="theme8" value="8"></option><option data-t="theme9" value="9"></option></select></label><label><span data-t="script"></span> <select id="script"><option data-t="hira" value="hira">Hiragana</option><option data-t="kata" value="kata">Katakana</option></select></label>
+    <label><span data-t="range"></span>
       <select id="group">
-        <option value="ak">A and K rows</option>
-        <option value="st">S and T rows</option>
-        <option value="nh">N and H rows</option>
-        <option value="my">M and Y rows</option>
-        <option value="rw">R and W rows (including wo)</option>
-        <option value="nasal">Words containing syllabic n</option>
-        <option value="start20">Review: A through T rows</option>
-        <option value="start30">Review: A through H rows</option>
-        <option value="last21">Review: H through W rows, plus n</option>
-        <option value="all">Full review: 46 basic kana</option>
-        <option value="voiced">Voiced and semi-voiced sounds</option>
-        <option value="glide">Contracted sounds</option>
-        <option value="long">Long vowels</option>
-        <option value="double">Double consonants</option>
+        <option data-t="ak" value="ak">A and K rows</option>
+        <option data-t="st" value="st">S and T rows</option>
+        <option data-t="nh" value="nh">N and H rows</option>
+        <option data-t="my" value="my">M and Y rows</option>
+        <option data-t="rw" value="rw">R and W rows (including wo)</option>
+        <option data-t="nasal" value="nasal">Words containing syllabic n</option>
+        <option data-t="start20" value="start20">Review: A through T rows</option>
+        <option data-t="start30" value="start30">Review: A through H rows</option>
+        <option data-t="last21" value="last21">Review: H through W rows, plus n</option>
+        <option data-t="all" value="all">Full review: 46 basic kana</option>
+        <option data-t="voiced" value="voiced">Voiced and semi-voiced sounds</option>
+        <option data-t="glide" value="glide">Contracted sounds</option>
+        <option data-t="long" value="long">Long vowels</option>
+        <option data-t="double" value="double">Double consonants</option>
 
       </select>
     </label>
-    <label>Cards
-      <select id="count"><option value="8">8</option><option value="10" selected>10</option><option value="12">12</option><option value="13" hidden>13</option><option value="16">16</option><option value="20">20</option><option value="46">Up to 46</option></select>
+    <label><span data-t="count"></span>
+      <select id="count"><option value="8">8</option><option value="10" selected>10</option><option value="12">12</option><option value="13" hidden>13</option><option value="16">16</option><option value="20">20</option><option data-t="max" value="46">Up to 46</option></select>
     </label>
-    <label>Answer slots <select id="slots"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select></label>
-    <button id="shuffle" title="Mix the cards for this word">🔀 Shuffle</button>
-    <button id="all-open">🔄 Show kana</button>
-    <button id="roman" aria-pressed="false" lang="en">🔄 Roman alphabet</button>
-    <button id="reset">▶︎▶︎ New word</button>
-    <div class="right"><button id="room-btn" class="dark">🌐 Shared practice</button></div>
-    <form id="picture-form" lang="ja">
-      <label for="picture-url">画像URL</label>
-      <input id="picture-url" type="url" placeholder="https://…" aria-label="Image URL">
-      <button type="submit">画像を表示</button><button id="picture-clear" type="button">クリア</button>
-    </form>
-  </div>
-  <div class="intro">
-    <div><strong>Build the Japanese word from the English clue.</strong><p id="word-hint" lang="en" aria-live="polite"></p></div>
-    <div class="word-picture" id="picture" aria-live="polite"><span>単語の画像</span></div>
-    <div class="score" id="score" role="status" aria-live="polite"></div>
-  </div>
-  <div class="board-scroll"><div id="board"><div class="play-area"><div id="sheet" aria-label="Numbered answer slots"></div><div id="outside" data-slot="-1" role="group" aria-label="Loose cards"></div></div><div id="found-zone"><div class="zone-title">Table</div><div class="tray"></div></div></div></div>
-</main>
-<dialog id="room-modal">
-  <div class="modal-header"><h2>Shared practice setup</h2><p>Set up Firebase once to let a teacher and student move cards on the same board.</p></div>
-  <div class="modal-body">
-    <p><strong>Paste your Firebase web app configuration (JSON)</strong><br>Add a web app in the Firebase console, then paste its <code>firebaseConfig</code> object here. Include the <code>databaseURL</code> field.</p>
-    <textarea id="config-input" placeholder='{"apiKey":"...","authDomain":"...firebaseapp.com","databaseURL":"https://...firebasedatabase.app","projectId":"...","appId":"..."}' spellcheck="false"></textarea>
-    <p class="hint">The configuration is saved in this browser and included in the room link. Use Firebase security rules to control access.</p>
-    <p id="room-error" class="error" aria-live="polite"></p>
-    <div id="invitebox"></div>
-    <div class="modal-actions"><button id="close-modal">Close</button><button id="save-config">Save settings</button><button id="create-room" class="primary">Create shared room</button></div>
-  </div>
-</dialog>
+    <label><span data-t="slots"></span> <select id="slots"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select></label>
+<button id="room-btn" data-t="share"></button><div class="status"><span class="dot" id="status-dot"></span><span id="status" data-t="local"></span></div><button id="done" data-t="close"></button></div></dialog><dialog id="room-modal"><div id="room-pane" class="settings-panel"><h2 data-t="share"></h2><p data-t="config"></p><textarea id="config-input" aria-label="Firebase JSON" spellcheck="false"></textarea><p id="room-error" role="alert"></p><div id="invitebox"></div><div class="modal-actions"><button id="close-modal" data-t="close"></button><button id="save-config" data-t="save"></button><button id="create-room" data-t="create"></button></div></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
   const CHAR_GROUPS = {
@@ -134,7 +117,8 @@
     last21:'はひふへほまみむめもやゆよらりるれろわをん',
     all:'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'
   };
-  const $ = id => document.getElementById(id);
+  let popup=null;
+  const $ = id => document.getElementById(id) || (popup && !popup.closed ? popup.document.getElementById(id) : null);
   let state = null, app=null, db=null, auth=null, dbOps=null, roomId=null, unsubscribe=null, firebaseConfig=null;
   let localDrag=null, selectedId=null, syncing=false, lastSend=0, toastTimer=null;
   const cardsNodes = new Map();
@@ -800,36 +784,113 @@
     data.version=3;
     return data;
   }
-  let shownUrl=null;
-  function imageAddress(text){
-    try{const url=new URL(text);if(['https:','http:'].includes(url.protocol))return url.href;}catch{}
-    return '';
+  const messages={"title": ["ひらがな探偵", "Hiragana Detective", "平假名侦探", "平假名偵探", "Detective de hiragana", "Détective des hiragana", "Hiragana-Detektiv"], "settings": ["設定", "Settings", "设置", "設定", "Ajustes", "Réglages", "Einstellungen"], "password": ["パスワード", "Password", "密码", "密碼", "Contraseña", "Mot de passe", "Passwort"], "wrong": ["パスワードが違います。", "Incorrect password.", "密码错误。", "密碼錯誤。", "Contraseña incorrecta.", "Mot de passe incorrect.", "Falsches Passwort."], "open": ["設定を開く", "Open settings", "打开设置", "開啟設定", "Abrir ajustes", "Ouvrir les réglages", "Einstellungen öffnen"], "close": ["閉じる", "Close", "关闭", "關閉", "Cerrar", "Fermer", "Schließen"], "language": ["表示言語", "Display language", "显示语言", "顯示語言", "Idioma de la interfaz", "Langue d’affichage", "Anzeigesprache"], "palette": ["配色", "Color theme", "配色", "配色", "Tema de color", "Palette", "Farbschema"], "theme0": ["ネイビー", "Navy", "海军蓝", "海軍藍", "Azul marino", "Bleu marine", "Marineblau"], "theme1": ["フォレスト", "Forest", "森林绿", "森林綠", "Bosque", "Forêt", "Waldgrün"], "theme2": ["ティール", "Teal", "青绿", "藍綠", "Verde azulado", "Sarcelle", "Petrol"], "theme3": ["プラム", "Plum", "梅紫", "梅紫", "Ciruela", "Prune", "Pflaume"], "theme4": ["ローズ", "Rose", "玫瑰", "玫瑰", "Rosa", "Rose", "Rosenrot"], "theme5": ["テラコッタ", "Terracotta", "陶土红", "陶土紅", "Terracota", "Terre cuite", "Terrakotta"], "theme6": ["アンバー", "Amber", "琥珀", "琥珀", "Ámbar", "Ambre", "Bernstein"], "theme7": ["インディゴ", "Indigo", "靛蓝", "靛藍", "Índigo", "Indigo", "Indigo"], "theme8": ["スレート", "Slate", "岩灰", "岩灰", "Pizarra", "Ardoise", "Schiefer"], "theme9": ["オリーブ", "Olive", "橄榄绿", "橄欖綠", "Oliva", "Olive", "Olivgrün"], "script": ["文字の種類", "Script", "文字种类", "文字種類", "Silabario", "Syllabaire", "Schriftsystem"], "range": ["出題範囲", "Practice range", "练习范围", "練習範圍", "Contenido de práctica", "Série d’exercices", "Übungsbereich"], "count": ["カード枚数", "Cards", "卡片数", "卡片數", "Número de tarjetas", "Nombre de cartes", "Kartenanzahl"], "slots": ["解答マス", "Answer slots", "答案格", "答案格", "Casillas de respuesta", "Cases de réponse", "Antwortfelder"], "max": ["最大46枚", "Up to 46", "最多46张", "最多46張", "Hasta 46", "Jusqu’à 46", "Bis zu 46"], "hira": ["ひらがな", "Hiragana", "平假名", "平假名", "Hiragana", "Hiragana", "Hiragana"], "kata": ["カタカナ", "Katakana", "片假名", "片假名", "Katakana", "Katakana", "Katakana"], "ak": ["あ行・か行", "A and K rows", "あ行、か行", "あ行、か行", "Filas A y K", "Lignes A et K", "A- und K-Reihe"], "st": ["さ行・た行まで", "Through S and T rows", "至さ行、た行", "至さ行、た行", "Hasta las filas S y T", "Jusqu’aux lignes S et T", "Bis zur S- und T-Reihe"], "nh": ["な行・は行まで", "Through N and H rows", "至な行、は行", "至な行、は行", "Hasta las filas N y H", "Jusqu’aux lignes N et H", "Bis zur N- und H-Reihe"], "my": ["ま行・や行まで", "Through M and Y rows", "至ま行、や行", "至ま行、や行", "Hasta las filas M e Y", "Jusqu’aux lignes M et Y", "Bis zur M- und Y-Reihe"], "rw": ["ら行・わ行まで（を含む）", "Through R and W rows (with wo)", "至ら行、わ行（含を）", "至ら行、わ行（含を）", "Hasta las filas R y W (con wo)", "Jusqu’aux lignes R et W (avec wo)", "Bis zur R- und W-Reihe (mit wo)"], "nasal": ["「ん」を含む語", "Words containing syllabic n", "含拨音的词", "含撥音的詞", "Palabras con n silábica", "Mots avec un n syllabique", "Wörter mit silbischem n"], "start20": ["復習：あ〜た行", "Review: A through T rows", "复习：あ至た行", "複習：あ至た行", "Repaso de A a T", "Révision de A à T", "Wiederholung A bis T"], "start30": ["復習：あ〜は行", "Review: A through H rows", "复习：あ至は行", "複習：あ至は行", "Repaso de A a H", "Révision de A à H", "Wiederholung A bis H"], "last21": ["復習：は〜わ行・ん", "Review: H through W rows and n", "复习：は至わ行及ん", "複習：は至わ行及ん", "Repaso de H a W y n", "Révision de H à W et n", "Wiederholung H bis W und n"], "all": ["総復習：清音46文字", "Full review: 46 basic kana", "总复习：46个基本假名", "總複習：46個基本假名", "Repaso de los 46 kana básicos", "Révision des 46 kana de base", "Alle 46 Grundzeichen"], "voiced": ["濁音・半濁音", "Voiced and semi-voiced sounds", "浊音与半浊音", "濁音與半濁音", "Sonidos con dakuten y handakuten", "Sons avec dakuten et handakuten", "Laute mit Dakuten und Handakuten"], "glide": ["拗音", "Contracted sounds", "拗音", "拗音", "Sonidos contraídos", "Sons contractés", "Palatalisierte Laute"], "long": ["長音", "Long vowels", "长音", "長音", "Vocales largas", "Voyelles longues", "Lange Vokale"], "double": ["促音", "Double consonants", "促音", "促音", "Consonantes dobles", "Consonnes doubles", "Doppelkonsonanten"], "shuffle": ["シャッフル", "Shuffle", "洗牌", "洗牌", "Mezclar", "Mélanger", "Mischen"], "kana": ["かな表示", "Show kana", "显示假名", "顯示假名", "Mostrar kana", "Afficher les kana", "Kana anzeigen"], "roman": ["ローマ字", "Roman alphabet", "罗马字", "羅馬字", "Alfabeto latino", "Alphabet latin", "Lateinische Schrift"], "new": ["次の単語", "New word", "下一词", "下一個詞", "Nueva palabra", "Nouveau mot", "Neues Wort"], "table": ["テーブル", "Table", "桌面", "桌面", "Mesa", "Table", "Tisch"], "instruction": ["英語のヒントを見て、日本語の単語を作りましょう。", "Build the Japanese word from the English clue.", "根据英文提示拼出日语单词。", "根據英文提示拼出日語單字。", "Forma la palabra japonesa con la pista en inglés.", "Formez le mot japonais à partir de l’indice en anglais.", "Bilde das japanische Wort mit dem englischen Hinweis."], "correct": ["正解！", "Correct!", "正确！", "正確！", "¡Correcto!", "Bravo !", "Richtig!"], "loose": ["カードの束", "Card pool", "卡片区", "卡片區", "Grupo de tarjetas", "Pioche", "Kartenpool"], "photo": ["単語の画像", "Word picture", "单词图片", "單字圖片", "Imagen de la palabra", "Image du mot", "Wortbild"], "loading": ["画像を読み込み中…", "Loading image…", "正在加载图片…", "正在載入圖片…", "Cargando imagen…", "Chargement de l’image…", "Bild wird geladen…"], "noimage": ["画像を表示できません", "Image unavailable", "无法显示图片", "無法顯示圖片", "Imagen no disponible", "Image indisponible", "Bild nicht verfügbar"], "share": ["共同練習", "Shared practice", "共同练习", "共同練習", "Práctica compartida", "Exercice partagé", "Gemeinsam üben"], "local": ["ローカル練習", "Local practice", "本地练习", "本機練習", "Práctica local", "Exercice local", "Lokale Übung"], "connecting": ["接続中…", "Connecting…", "连接中…", "連線中…", "Conectando…", "Connexion…", "Verbindung wird hergestellt…"], "error": ["接続に失敗しました。", "Connection failed.", "连接失败。", "連線失敗。", "Error de conexión.", "Échec de la connexion.", "Verbindung fehlgeschlagen."], "ready": ["次の問題です。", "New word ready.", "新题已就绪。", "新題已就緒。", "Nueva palabra lista.", "Nouveau mot prêt.", "Neues Wort bereit."], "mixed": ["カードを混ぜました。", "Cards shuffled.", "已洗牌。", "已洗牌。", "Tarjetas mezcladas.", "Cartes mélangées.", "Karten gemischt."], "save": ["設定を保存", "Save settings", "保存设置", "儲存設定", "Guardar ajustes", "Enregistrer", "Speichern"], "create": ["共有ルームを作成", "Create shared room", "创建共享房间", "建立共享房間", "Crear sala compartida", "Créer un salon partagé", "Gemeinsamen Raum erstellen"], "config": ["Firebaseのウェブアプリ設定（databaseURLを含むJSON）を貼り付けてください。", "Paste the Firebase web app settings as JSON, including databaseURL.", "请粘贴 Firebase 网页应用配置 JSON，包含 databaseURL。", "請貼上 Firebase 網頁應用程式設定 JSON，包含 databaseURL。", "Pega la configuración JSON de Firebase con databaseURL.", "Collez la configuration JSON de Firebase avec databaseURL.", "Firebase-Webkonfiguration als JSON mit databaseURL einfügen."], "saved": ["設定を保存しました。", "Settings saved.", "设置已保存。", "設定已儲存。", "Ajustes guardados.", "Réglages enregistrés.", "Einstellungen gespeichert."], "created": ["ルームを作成しました。アドレスを生徒に共有してください。", "Room ready. Share the board’s address with your student.", "房间已创建，请分享主页面地址。", "房間已建立，請分享主頁面網址。", "Sala creada. Comparte la dirección del tablero.", "Salon créé. Partagez l’adresse du plateau.", "Raum erstellt. Teile die Adresse des Spielfelds."], "joined": ["ルームに参加しました。", "Room joined.", "已加入房间。", "已加入房間。", "Te has unido a la sala.", "Vous avez rejoint le salon.", "Raum beigetreten."], "json": ["有効なJSONを入力してください。", "Enter valid JSON.", "请输入有效的 JSON。", "請輸入有效的 JSON。", "Introduce un JSON válido.", "Saisissez un JSON valide.", "Gültiges JSON eingeben."], "required": ["必須項目 · apiKey, authDomain, databaseURL, projectId, appId", "Required fields · apiKey, authDomain, databaseURL, projectId, appId", "必填项 · apiKey, authDomain, databaseURL, projectId, appId", "必填欄位 · apiKey, authDomain, databaseURL, projectId, appId", "Campos obligatorios · apiKey, authDomain, databaseURL, projectId, appId", "Champs requis · apiKey, authDomain, databaseURL, projectId, appId", "Pflichtfelder · apiKey, authDomain, databaseURL, projectId, appId"], "invalid": ["ルームIDが無効です。", "Invalid room ID.", "房间编号无效。", "房間編號無效。", "ID de sala no válido.", "Identifiant du salon invalide.", "Ungültige Raum-ID."], "missing": ["ルームが見つかりません。", "Room not found.", "找不到房间。", "找不到房間。", "Sala no encontrada.", "Salon introuvable.", "Raum nicht gefunden."]};
+  const locales=['ja','en','zh-Hans','zh-Hant','es','fr','de'];
+  const accents=['#193455','#27583c','#165c63','#683b68','#913f5b','#91472e','#795611','#484a91','#445263','#526132'];
+  function savedIndex(name,limit,fallback){
+    try{const raw=localStorage.getItem('hd_'+name);
+      if(raw!==null && /^\d+$/.test(raw) && Number(raw)<limit)return Number(raw);
+    }catch{}
+    return fallback;
   }
-  function displayPicture(raw){
-    if(raw===shownUrl)return;
-    shownUrl=raw;
-    const frame=$('picture'), url=imageAddress(raw);
-    $('picture-url').value=url;
-    if(!url){frame.textContent='単語の画像';return;}
-    const img=new Image();
-    img.referrerPolicy='no-referrer';
-    img.alt='Picture clue';
-    frame.textContent='Loading…';
-    img.onload=()=>{if(shownUrl===raw)frame.replaceChildren(img);};
-    img.onerror=()=>{if(shownUrl===raw)frame.textContent='Could not load the image. Check the image URL.';};
-    img.src=url;
+  let language=savedIndex('language',7,1), theme=savedIndex('theme',10,0);
+  function t(key){return messages[key]?.[language]||key;}
+  function translate(doc){
+    doc.documentElement.lang=locales[language];
+    doc.title=t(doc===document?'title':'settings');
+    for(const item of doc.querySelectorAll('[data-t]'))item.textContent=t(item.dataset.t);
+    for(const item of doc.querySelectorAll('[data-aria]'))item.setAttribute('aria-label',t(item.dataset.aria));
+    const style=doc.documentElement.style;
+    style.setProperty('--accent',accents[theme]);
+    style.setProperty('--wash',theme===0?'#f4f7fb':'color-mix(in srgb,'+accents[theme]+' 5%,white)');
+    style.setProperty('--tray',theme===0?'#e8f5ef':'color-mix(in srgb,'+accents[theme]+' 13%,white)');
+    style.setProperty('--tint','color-mix(in srgb,'+accents[theme]+' 24%,white)');
   }
-  $('picture-form').addEventListener('submit',e=>{
+  function applyPrefs(){
+    translate(document);if(popup&&!popup.closed)translate(popup.document);
+    $('lang').value=String(language);$('theme').value=String(theme);
+    $('toast').classList.remove('show');$('room-error').textContent='';
+    if(state)render();
+  }
+  for(const [id,key] of [['lang','language'],['theme','theme']]){
+    $(id).onchange=ev=>{
+      const value=Number(ev.target.value);
+      if(id==='lang')language=value;else theme=value;
+      try{localStorage.setItem('hd_'+key,String(value));}catch{}
+      applyPrefs();
+    };
+  }
+  const panel=$('prefs'), roomPanel=$('room-modal'), host=$('settings-host');
+  function restorePanels(){
+    if(roomPanel.open)roomPanel.close();
+    host.append(panel);document.body.append(roomPanel);popup=null;
+  }
+  $('gear').onclick=()=>{
+    if(popup&&!popup.closed){popup.focus();return;}
+    $('pass').value='';$('wrong').textContent='';$('lock').showModal();$('pass').focus();
+  };
+  $('cancel').onclick=()=>$('lock').close();
+  $('login').onsubmit=e=>{
     e.preventDefault();
-    const url=imageAddress($('picture-url').value.trim());
-    if(!url){toast('Enter an image URL starting with http or https.');return;}
-    if(url===shownUrl){shownUrl=null;displayPicture(url);return;}
-    editCards(data=>{data.imageUrl=url;return true;});
-  });
-  $('picture-clear').addEventListener('click',()=>{
-    $('picture-url').value='';
-    editCards(data=>{data.imageUrl='';return true;});
-  });
+    if($('pass').value!=='takykatt8'){$('wrong').textContent=t('wrong');$('pass').select();return;}
+    $('pass').value='';$('lock').close();
+    popup=window.open('','_blank','popup=yes,width=560,height=730,resizable=yes,scrollbars=yes');
+    if(!popup){host.showModal();return;}
+    const doc=popup.document;
+    const viewport=document.querySelector('meta[name=viewport]').cloneNode(true);
+    doc.head.append(viewport,document.querySelector('style').cloneNode(true));
+    doc.body.append(panel,roomPanel);applyPrefs();popup.focus();
+    popup.addEventListener('pagehide',restorePanels,{once:true});
+  };
+  $('done').onclick=()=>{
+    if(popup){const w=popup;restorePanels();w.close();}else host.close();
+  };
+  window.addEventListener('pagehide',()=>{if(popup&&!popup.closed)popup.close();});
+
+  const pictureCatalog={"field for crops":["37413903","https://www.pexels.com/photo/lush-agricultural-field-of-growing-crops-37413903/"],"sunny spot":["6069792","https://www.pexels.com/photo/calm-meadows-of-sunny-park-with-trees-6069792/"],"thin or narrow":["10755779","https://www.pexels.com/photo/monochrome-photo-of-a-window-10755779/"],"laundry":["8774564","https://www.pexels.com/photo/a-woman-using-a-self-service-laundry-8774564/"],"to fall (rain or snow)":["41060096","https://www.pexels.com/photo/moody-autumn-leaves-with-water-droplets-41060096/"],"a flock":["7863127","https://www.pexels.com/photo/a-flock-of-birds-flying-in-the-sky-7863127/"],"soft and fluffy":["35993321","https://www.pexels.com/photo/soft-white-fur-texture-in-close-up-shot-35993321/"],"woof woof":["7516971","https://www.pexels.com/photo/calm-fluffy-wolf-lying-near-pond-of-forest-7516971/"],"autumn":["35089165","https://www.pexels.com/photo/autumn-scene-woman-photographer-capturing-fall-foliage-35089165/"],"squid":["36848274","https://www.pexels.com/photo/fresh-squid-in-ceramic-bowl-close-up-36848274/"],"hill":["4641313","https://www.pexels.com/photo/person-standing-on-hill-4641313/"],"offshore waters":["39373228","https://www.pexels.com/photo/offshore-oil-rig-in-calm-ocean-waters-39373228/"],"shellfish":["8351591","https://www.pexels.com/photo/shellfish-in-close-up-shot-8351591/"],"carp":["25857173","https://www.pexels.com/photo/close-up-of-a-carp-25857173/"],"household finances":["7477702","https://www.pexels.com/photo/elderly-couple-sitting-at-the-table-with-documents-and-using-a-smartphone-7477702/"],"window":["17966851","https://www.pexels.com/photo/open-and-closed-windows-17966851/"],"economic conditions":["31330742","https://www.pexels.com/photo/economic-struggle-coins-wallet-and-rice-scene-31330742/"],"wind":["27938575","https://www.pexels.com/photo/wind-27938575/"],"wall":["8096272","https://www.pexels.com/photo/photographs-on-the-wall-8096272/"],"mouse":["20509999","https://www.pexels.com/photo/mouse-in-a-studio-20509999/"],"entrance":["13475585","https://www.pexels.com/photo/entrance-to-a-building-13475585/"],"literature":["39921631","https://www.pexels.com/photo/camera-resting-on-open-books-with-text-39921631/"],"blue":["20560811","https://www.pexels.com/photo/plain-blue-surface-20560811/"],"pond":["37621441","https://www.pexels.com/photo/serene-forest-pond-with-reflective-water-37621441/"],"red":["4723038","https://www.pexels.com/photo/solid-red-color-background-in-close-up-photography-4723038/"],"house":["35996694","https://www.pexels.com/photo/charming-residential-house-with-garden-pathway-35996694/"],"face":["1237158","https://www.pexels.com/photo/person-s-face-1237158/"],"voice":["36714302","https://www.pexels.com/photo/woman-speaking-into-smartphone-for-voice-message-36714302/"],"station":["10422740","https://www.pexels.com/photo/empty-train-station-during-daytime-10422740/"],"to write":["6278757","https://www.pexels.com/photo/person-holding-a-pen-with-blank-white-paper-on-table-6278757/"],"blue (adjective)":["8709180","https://www.pexels.com/photo/blue-text-on-blue-background-8709180/"],"red (adjective)":["1329296","https://www.pexels.com/photo/red-background-with-123456789-text-overlay-1329296/"],"machine":["28231737","https://www.pexels.com/photo/a-close-up-of-a-metal-measuring-tool-28231737/"],"airport":["17946134","https://www.pexels.com/photo/commercial-airplane-at-an-airport-17946134/"],"bill at a restaurant":["5242826","https://www.pexels.com/photo/women-looking-at-their-bill-5242826/"],"sushi":["10562413","https://www.pexels.com/photo/photography-of-sushi-10562413/"],"soil":["20717350","https://www.pexels.com/photo/soil-on-field-20717350/"],"iron":["7703687","https://www.pexels.com/photo/woman-holding-a-white-shirt-and-clothes-iron-7703687/"],"younger in age":["36211315","https://www.pexels.com/photo/teen-girl-posing-by-old-rustic-building-36211315/"],"flower":["5780787","https://www.pexels.com/photo/close-up-photo-of-a-flower-5780787/"],"boat":["18683742","https://www.pexels.com/photo/boat-18683742/"],"my mother":["6297573","https://www.pexels.com/photo/a-little-girl-smiling-at-her-mother-6297573/"],"bone":["27046828","https://www.pexels.com/photo/bone-among-stones-on-ground-27046828/"],"cheek":["14352580","https://www.pexels.com/photo/portrait-of-a-woman-with-her-hand-on-her-cheek-14352580/"],"cloth":["4862910","https://www.pexels.com/photo/close-up-photo-of-fabric-4862910/"],"mountain":["8391279","https://www.pexels.com/photo/a-person-standing-on-top-of-the-mountain-8391279/"],"peach":["36096912","https://www.pexels.com/photo/freshly-harvested-peaches-in-market-display-36096912/"],"ear":["7479571","https://www.pexels.com/photo/person-s-ear-in-close-up-photography-7479571/"],"to stop (of rain)":["25686989","https://www.pexels.com/photo/cyclist-stopped-on-street-during-heavy-rain-25686989/"],"bean":["28086783","https://www.pexels.com/photo/a-person-holding-a-handful-of-beans-and-seeds-28086783/"],"Japanese soup bowl":["15298787","https://www.pexels.com/photo/delicious-japanese-soup-in-bowl-15298787/"],"straw":["36319631","https://www.pexels.com/photo/close-up-of-woven-straw-texture-36319631/"],"dog":["38739996","https://www.pexels.com/photo/close-up-portrait-of-a-happy-dog-outdoors-38739996/"],"to break into pieces":["4828369","https://www.pexels.com/photo/overhead-shot-of-a-broken-croissant-4828369/"],"book":["768125","https://www.pexels.com/photo/books-768125/"],"umbrella":["28010943","https://www.pexels.com/photo/umbrella-28010943/"],"chair":["27459648","https://www.pexels.com/photo/chair-27459648/"],"summer":["27746100","https://www.pexels.com/photo/summer-27746100/"],"next door":["9052580","https://www.pexels.com/photo/woman-next-to-door-9052580/"],"countryside":["9192263","https://www.pexels.com/photo/photo-of-countryside-9192263/"],"medicine":["7460060","https://www.pexels.com/photo/close-up-shot-of-medicines-7460060/"],"fish":["28338111","https://www.pexels.com/photo/fish-28338111/"],"money":["5698905","https://www.pexels.com/photo/a-person-s-hands-holding-money-5698905/"],"back (body part)":["6567940","https://www.pexels.com/photo/close-up-photo-of-person-s-back-6567940/"],"head":["7479510","https://www.pexels.com/photo/close-up-shot-of-a-person-s-head-7479510/"],"scissors":["755991","https://www.pexels.com/photo/close-up-photography-scissors-755991/"],"desk":["8296953","https://www.pexels.com/photo/office-tools-and-equipment-on-a-desk-8296953/"],"clock":["19725408","https://www.pexels.com/photo/time-19725408/"],"kimono":["37679903","https://www.pexels.com/photo/traditional-kimono-walk-at-japanese-temple-37679903/"],"spicy":["9841263","https://www.pexels.com/photo/red-chili-pepper-on-black-surface-9841263/"],"vegetables":["37321079","https://www.pexels.com/photo/vibrant-display-of-fresh-market-vegetables-37321079/"],"to walk":["29931736","https://www.pexels.com/photo/solitary-figure-walking-along-rural-pathway-29931736/"],"to work":["9969208","https://www.pexels.com/photo/a-person-working-from-home-9969208/"],"school excursion":["41302510","https://www.pexels.com/photo/outdoor-school-activity-with-students-41302510/"],"greeting":["33732499","https://www.pexels.com/photo/textured-stone-background-with-hello-text-33732499/"],"shopping":["36987423","https://www.pexels.com/photo/woman-shopping-at-grocery-store-aisle-36987423/"],"subway":["36569454","https://www.pexels.com/photo/urban-commuter-waiting-for-subway-train-36569454/"],"socks":["28280853","https://www.pexels.com/photo/a-wall-of-socks-with-different-designs-and-colors-28280853/"],"water bottle":["8611290","https://www.pexels.com/photo/close-up-shot-of-blue-water-bottles-8611290/"],"kind":["39844074","https://www.pexels.com/photo/portrait-of-a-smiling-child-outdoors-39844074/"],"building":["1133469","https://www.pexels.com/photo/building-1133469/"],"shop assistant":["7679782","https://www.pexels.com/photo/a-customer-buying-clothes-7679782/"],"warm":["29633529","https://www.pexels.com/photo/cozy-winter-scene-with-candle-and-letter-29633529/"],"gift":["7358318","https://www.pexels.com/photo/a-woman-receiving-a-present-7358318/"],"boy":["41043796","https://www.pexels.com/photo/portrait-of-a-smiling-young-boy-outdoors-41043796/"],"girl":["333529","https://www.pexels.com/photo/close-up-portrait-of-girl-333529/"],"woman":["36763544","https://www.pexels.com/photo/close-up-portrait-of-smiling-woman-36763544/"],"lunch break":["7869754","https://www.pexels.com/photo/person-holding-a-sandwich-7869754/"],"man":["18036893","https://www.pexels.com/photo/portrait-of-man-18036893/"],"winter vacation":["29991568","https://www.pexels.com/photo/snowy-resort-with-mountain-backdrop-in-winter-29991568/"],"police officer":["36658763","https://www.pexels.com/photo/police-officer-in-uniform-at-outdoor-event-36658763/"],"high school student":["37954361","https://www.pexels.com/photo/high-school-student-in-classroom-with-toy-project-37954361/"],"police officer on patrol":["36289757","https://www.pexels.com/photo/dutch-police-on-patrol-in-busy-city-square-36289757/"],"intersection":["36338205","https://www.pexels.com/photo/aerial-view-of-urban-intersection-with-crosswalks-36338205/"],"younger sister":["36712813","https://www.pexels.com/photo/young-girl-whispering-to-her-older-sister-indoors-36712813/"],"bullet train":["38685467","https://www.pexels.com/photo/modern-high-speed-train-at-city-station-38685467/"],"water":["11721855","https://www.pexels.com/photo/close-up-photo-of-water-11721855/"],"pig":["27557664","https://www.pexels.com/photo/pig-27557664/"],"bread":["14800847","https://www.pexels.com/photo/photograph-of-freshly-baked-bread-14800847/"],"apple":["14662513","https://www.pexels.com/photo/a-person-holding-an-apple-14662513/"],"egg":["4239613","https://www.pexels.com/photo/broken-egg-without-shell-on-tiled-floor-4239613/"],"glasses":["37429192","https://www.pexels.com/photo/portrait-of-a-smiling-woman-with-glasses-37429192/"],"telephone":["7580825","https://www.pexels.com/photo/person-holding-a-telephone-7580825/"],"time":["19725408","https://www.pexels.com/photo/time-19725408/"],"pencil":["68562","https://www.pexels.com/photo/black-pencil-on-white-paper-68562/"],"a walk":["41065895","https://www.pexels.com/photo/black-and-white-urban-street-walk-41065895/"],"fruit":["10551111","https://www.pexels.com/photo/close-up-of-fruit-10551111/"],"gloves":["7256202","https://www.pexels.com/photo/a-person-putting-on-white-gloves-7256202/"],"refrigerator":["31485991","https://www.pexels.com/photo/well-stocked-refrigerator-with-various-groceries-31485991/"],"boxed lunch":["18553020","https://www.pexels.com/photo/boxes-with-food-18553020/"],"zoo":["26712046","https://www.pexels.com/photo/two-elephants-in-a-zoo-26712046/"],"university student":["37811245","https://www.pexels.com/photo/focused-student-studying-in-university-classroom-37811245/"],"tea":["17537474","https://www.pexels.com/photo/tea-17537474/"],"train":["14924423","https://www.pexels.com/photo/photo-of-a-train-14924423/"],"doctor":["19438562","https://www.pexels.com/photo/doctor-19438562/"],"rice bowl":["15362105","https://www.pexels.com/photo/rice-in-bowl-15362105/"],"baseball":["11901406","https://www.pexels.com/photo/close-up-shot-of-a-baseball-11901406/"],"bicycle":["2194395","https://www.pexels.com/photo/bicycle-2194395/"],"automobile":["4903739","https://www.pexels.com/photo/a-person-driving-car-4903739/"],"illness":["6753274","https://www.pexels.com/photo/paramedic-checking-on-a-woman-6753274/"],"homework":["5303516","https://www.pexels.com/photo/a-child-doing-his-homework-5303516/"],"classroom":["37827719","https://www.pexels.com/photo/students-in-classroom-engaged-with-instructor-37827719/"],"siblings":["35811613","https://www.pexels.com/photo/siblings-sharing-a-moment-in-natural-black-and-white-35811613/"],"library":["7777182","https://www.pexels.com/photo/a-woman-at-a-library-7777182/"],"post office":["40978565","https://www.pexels.com/photo/charming-village-post-office-and-shop-front-40978565/"],"parking lot":["19371545","https://www.pexels.com/photo/empty-spaces-in-parking-lot-19371545/"],"hat":["18842380","https://www.pexels.com/photo/a-woman-wearing-a-hat-18842380/"],"ice":["35996342","https://www.pexels.com/photo/floating-ice-on-cold-ocean-surface-in-winter-35996342/"],"teacher":["5212354","https://www.pexels.com/photo/teacher-helping-a-student-5212354/"],"student":["36859103","https://www.pexels.com/photo/young-student-in-classroom-environment-36859103/"],"park":["38808992","https://www.pexels.com/photo/sunny-park-with-green-trees-and-open-space-38808992/"],"mathematics":["8472872","https://www.pexels.com/photo/mathematical-notes-on-geometry-with-compass-8472872/"],"airplane":["40476444","https://www.pexels.com/photo/passenger-airplane-in-clear-blue-sky-40476444/"],"father":["12775204","https://www.pexels.com/photo/photo-of-father-and-son-12775204/"],"older brother":["8083346","https://www.pexels.com/photo/siblings-walking-on-an-unpaved-road-8083346/"],"mother":["41172309","https://www.pexels.com/photo/mother-and-child-smiling-outdoors-41172309/"],"older sister":["7978881","https://www.pexels.com/photo/older-sister-carrying-her-sibling-7978881/"],"postage stamp":["247801","https://www.pexels.com/photo/postage-stamp-247801/"],"grandmother":["39826649","https://www.pexels.com/photo/family-portrait-with-grandmother-and-grandchildren-39826649/"],"grandfather":["7322368","https://www.pexels.com/photo/a-family-having-fun-7322368/"],"ticket":["37751474","https://www.pexels.com/photo/airplane-window-view-with-passport-and-tickets-37751474/"],"magazine":["8783430","https://www.pexels.com/photo/assorted-magazines-in-magazine-rack-8783430/"],"diary":["28353113","https://www.pexels.com/photo/a-white-notebook-with-a-pen-on-top-28353113/"],"marriage":["8815282","https://www.pexels.com/photo/couple-getting-married-8815282/"],"soap":["6690167","https://www.pexels.com/photo/a-flatlay-of-hygiene-products-6690167/"],"moving house":["36813411","https://www.pexels.com/photo/happy-couple-moving-into-new-home-36813411/"],"coffee shop":["2449457","https://www.pexels.com/photo/coffee-shop-2449457/"],"surprise":["36715291","https://www.pexels.com/photo/excited-woman-against-white-brick-wall-36715291/"],"ticket counter":["14344455","https://www.pexels.com/photo/back-view-shot-of-a-woman-in-brown-trench-coat-standing-near-ticket-vending-machine-14344455/"],"to forget":["6192125","https://www.pexels.com/photo/notepad-on-black-surface-6192125/"],"to part ways":["6669872","https://www.pexels.com/photo/sad-couple-parting-ways-6669872/"],"young":["33769368","https://www.pexels.com/photo/happy-young-girl-smiling-outdoors-33769368/"],"corridor":["39893219","https://www.pexels.com/photo/modern-indoor-corridor-with-natural-light-39893219/"],"pillow":["6312013","https://www.pexels.com/photo/a-white-pillow-beside-a-wall-6312013/"],"festival":["35471195","https://www.pexels.com/photo/joyful-crowd-with-raised-hands-at-a-festival-35471195/"],"future":["8386431","https://www.pexels.com/photo/text-on-a-blue-surface-8386431/"],"harbor":["40494659","https://www.pexels.com/photo/urban-street-scene-with-harbor-in-background-40494659/"],"to see someone off":["6669872","https://www.pexels.com/photo/sad-couple-parting-ways-6669872/"],"daughter":["7678140","https://www.pexels.com/photo/mother-taking-photo-of-her-daughter-7678140/"],"business card":["14896593","https://www.pexels.com/photo/business-card-14896593/"],"pattern":["978504","https://www.pexels.com/photo/photo-of-a-textured-surface-978504/"],"evening meal":["31707600","https://www.pexels.com/photo/evening-dining-scene-at-cozy-restaurant-31707600/"],"dining hall":["16648471","https://www.pexels.com/photo/view-of-empty-tables-and-chairs-in-a-room-with-arches-in-a-church-16648471/"],"food supplies":["6646950","https://www.pexels.com/photo/a-man-carrying-a-box-with-food-label-6646950/"],"sightseeing":["16715873","https://www.pexels.com/photo/tourists-taking-pictures-while-sightseeing-a-town-16715873/"],"typhoon":["29215725","https://www.pexels.com/photo/storm-damage-in-taipei-city-street-after-typhoon-29215725/"],"kitchen":["7027760","https://www.pexels.com/photo/photo-of-a-kitchen-7027760/"],"musical instrument":["15158326","https://www.pexels.com/photo/close-up-of-musical-instrument-items-15158326/"],"sunlight":["36216416","https://www.pexels.com/photo/sunlight-streaming-through-palm-leaves-at-the-beach-36216416/"],"ice cream (short form)":["5060901","https://www.pexels.com/photo/close-up-of-ice-cream-with-chocolate-5060901/"],"terrace":["7546601","https://www.pexels.com/photo/photo-of-the-terrace-7546601/"],"taxi":["26124745","https://www.pexels.com/photo/taxi-and-person-on-street-26124745/"],"chestnut (French loanword)":["10778167","https://www.pexels.com/photo/close-up-of-chestnuts-10778167/"],"cocoa drink":["35080967","https://www.pexels.com/photo/delicious-chocolate-beverage-with-cocoa-toppings-35080967/"],"cacao":["37680483","https://www.pexels.com/photo/close-up-of-opened-cacao-pod-on-grass-37680483/"],"camera":["13471680","https://www.pexels.com/photo/close-up-photo-of-a-camera-13471680/"],"tennis":["37989204","https://www.pexels.com/photo/indoor-tennis-action-shot-with-player-in-focus-37989204/"],"lettuce":["38413473","https://www.pexels.com/photo/close-up-of-fresh-green-lettuce-leaves-38413473/"],"tomato":["9889794","https://www.pexels.com/photo/close-up-shot-of-a-tomatoes-9889794/"],"hotel":["40411933","https://www.pexels.com/photo/cozy-hotel-room-interior-at-night-40411933/"],"television":["5721871","https://www.pexels.com/photo/small-retro-tv-on-ground-near-stone-barrier-5721871/"],"radio":["10334866","https://www.pexels.com/photo/close-up-photo-of-a-vintage-radio-10334866/"],"ink":["37605546","https://www.pexels.com/photo/serene-calligraphy-setup-with-ink-and-paper-37605546/"],"mask":["6605431","https://www.pexels.com/photo/a-person-wearing-a-full-face-mask-6605431/"],"towel":["5000229","https://www.pexels.com/photo/woman-using-towel-after-exercise-5000229/"],"oil":["35308472","https://www.pexels.com/photo/natural-skincare-product-in-outdoor-setting-35308472/"],"piano":["9418222","https://www.pexels.com/photo/close-up-shot-of-a-person-playing-piano-9418222/"],"banana":["36075337","https://www.pexels.com/photo/vibrant-display-of-fresh-bananas-at-market-36075337/"],"melon":["7163329","https://www.pexels.com/photo/studio-shot-of-fruits-7163329/"],"lemon":["7195131","https://www.pexels.com/photo/faceless-person-with-fresh-lemon-on-dark-background-7195131/"],"interior decor":["5870","https://www.pexels.com/photo/interior-decor-5870/"],"illustration":["7153013","https://www.pexels.com/photo/close-up-photo-of-an-illustration-on-a-paper-7153013/"],"apron":["8176607","https://www.pexels.com/photo/person-wearing-an-apron-8176607/"],"orange":["7214589","https://www.pexels.com/photo/close-up-photograph-of-an-orange-7214589/"],"calendar":["29509531","https://www.pexels.com/photo/minimalist-december-calendar-page-29509531/"],"kilometer":["20814842","https://www.pexels.com/photo/empty-road-in-countryside-20814842/"],"Christmas":["41055692","https://www.pexels.com/photo/cozy-christmas-scene-with-candle-and-decor-41055692/"],"graph":["38782891","https://www.pexels.com/photo/financial-market-graph-with-downward-trend-38782891/"],"club":["10147021","https://www.pexels.com/photo/a-group-of-friends-in-a-club-10147021/"],"concert":["37805464","https://www.pexels.com/photo/capturing-the-moment-at-a-live-event-37805464/"],"computer":["6483591","https://www.pexels.com/photo/close-up-of-a-computer-on-a-table-6483591/"],"convenience store":["40726672","https://www.pexels.com/photo/busy-convenience-store-interior-with-customer-interaction-40726672/"],"sandals":["36550153","https://www.pexels.com/photo/summer-sandals-on-a-sandy-beach-36550153/"],"slice":["4833636","https://www.pexels.com/photo/close-up-of-a-person-grabbing-a-pizza-slice-4833636/"],"salad":["30469698","https://www.pexels.com/photo/fresh-colorful-salad-with-citrus-and-dressing-30469698/"],"spice":["40067235","https://www.pexels.com/photo/colorful-spice-display-in-a-market-40067235/"],"stage":["26903624","https://www.pexels.com/photo/man-performing-on-a-stage-26903624/"],"speed":["35903477","https://www.pexels.com/photo/urban-street-scene-with-traffic-signs-and-buildings-35903477/"],"seminar":["35335989","https://www.pexels.com/photo/diverse-audience-engaged-at-indoor-seminar-35335989/"],"sofa":["19966798","https://www.pexels.com/photo/sofa-in-living-room-19966798/"],"team":["7551442","https://www.pexels.com/photo/group-of-people-wearing-shirts-spelled-team-7551442/"],"tour":["37573881","https://www.pexels.com/photo/group-tour-guide-engaging-with-visitors-outdoors-37573881/"],"chocolate":["5061194","https://www.pexels.com/photo/chocolate-in-close-up-photography-5061194/"],"tulip":["13436482","https://www.pexels.com/photo/close-up-shot-of-a-tulip-13436482/"],"tent":["36495470","https://www.pexels.com/photo/scenic-tent-camping-in-forest-setting-36495470/"],"toilet":["38744267","https://www.pexels.com/photo/cozy-bathroom-interior-with-natural-light-38744267/"],"drum":["8502198","https://www.pexels.com/photo/grayscale-photo-of-a-drum-8502198/"],"necktie":["19198157","https://www.pexels.com/photo/a-person-wearing-a-tie-19198157/"],"knife":["26946372","https://www.pexels.com/photo/knife-on-gray-background-26946372/"],"notebook":["1314540","https://www.pexels.com/photo/notebook-1314540/"],"pants":["6739069","https://www.pexels.com/photo/a-person-in-black-pants-6739069/"],"hiking":["41193754","https://www.pexels.com/photo/person-hiking-in-scenic-mountain-landscape-41193754/"],"steering wheel":["13715053","https://www.pexels.com/photo/photo-of-a-steering-wheel-13715053/"],"pink":["7605540","https://www.pexels.com/photo/a-pink-object-in-close-up-shot-7605540/"],"vinyl":["4929512","https://www.pexels.com/photo/vinyl-in-close-up-photography-4929512/"],"balcony":["10102279","https://www.pexels.com/photo/balcony-on-building-10102279/"],"volunteer":["8543375","https://www.pexels.com/photo/a-young-handsome-volunteer-8543375/"],"microphone":["10357576","https://www.pexels.com/photo/close-up-shot-of-a-microphone-10357576/"],"marathon":["41004503","https://www.pexels.com/photo/marathon-runner-on-urban-road-during-race-41004503/"],"menu":["37593673","https://www.pexels.com/photo/hands-holding-menu-in-cozy-cafe-setting-37593673/"],"model":["40272104","https://www.pexels.com/photo/40272104/"],"monorail":["41295651","https://www.pexels.com/photo/colorful-monorail-overhead-in-amusement-park-41295651/"],"uniform":["41302517","https://www.pexels.com/photo/confident-school-student-in-uniform-smiling-41302517/"],"lion":["7528453","https://www.pexels.com/photo/close-up-photo-of-a-lion-7528453/"],"recycling":["39839936","https://www.pexels.com/photo/woman-working-in-industrial-recycling-facility-39839936/"],"lunch":["8165435","https://www.pexels.com/photo/colleagues-eating-together-8165435/"],"restaurant":["762023","https://www.pexels.com/photo/photo-of-the-restaurant-762023/"],"romantic":["41109708","https://www.pexels.com/photo/romantic-close-up-of-a-couple-in-nature-41109708/"],"wine":["15063487","https://www.pexels.com/photo/close-up-photo-of-a-bottle-of-wine-15063487/"],"display screen":["17279851","https://www.pexels.com/photo/graphics-on-a-screen-17279851/"],"earphones":["16229165","https://www.pexels.com/photo/close-up-of-wireless-earphones-16229165/"],"ice cream":["5060901","https://www.pexels.com/photo/close-up-of-ice-cream-with-chocolate-5060901/"],"rush hour":["11060589","https://www.pexels.com/photo/selective-focus-photograph-of-a-traffic-light-11060589/"],"escalator":["18196798","https://www.pexels.com/photo/woman-standing-on-escalator-18196798/"],"truck":["32232618","https://www.pexels.com/photo/white-truck-with-filming-equipment-parked-on-urban-street-32232618/"],"cassette":["6764879","https://www.pexels.com/photo/close-up-of-a-cassette-6764879/"],"helmet":["12405334","https://www.pexels.com/photo/close-up-of-helmet-12405334/"],"switch":["18107632","https://www.pexels.com/photo/text-over-switch-button-18107632/"],"slippers":["8899503","https://www.pexels.com/photo/man-standing-by-his-sleepers-8899503/"],"sandwich":["20723493","https://www.pexels.com/photo/close-up-of-sandwich-20723493/"],"pocket":["4683485","https://www.pexels.com/photo/close-up-photo-of-a-pocket-4683485/"],"camping":["41078847","https://www.pexels.com/photo/outdoor-camping-adventure-by-mountain-lake-41078847/"],"cabbage":["10691570","https://www.pexels.com/photo/close-up-photo-of-fresh-cabbage-10691570/"],"shovel":["8926956","https://www.pexels.com/photo/a-person-using-a-shovel-8926956/"],"shirt":["4584196","https://www.pexels.com/photo/a-man-in-blue-button-up-shirt-smiling-4584196/"],"jacket":["10548744","https://www.pexels.com/photo/retro-denim-jacket-10548744/"],"jump":["9241609","https://www.pexels.com/photo/grayscale-photo-of-a-person-jumping-9241609/"],"shampoo":["17576514","https://www.pexels.com/photo/display-of-shampoo-17576514/"],"plastic":["5719805","https://www.pexels.com/photo/crumpled-plastic-bottles-on-white-background-5719805/"],"first day of the month":["7355397","https://www.pexels.com/photo/calendar-on-a-desk-7355397/"],"lovely":["16665255","https://www.pexels.com/photo/bouquet-of-pink-flowers-16665255/"],"the day before yesterday":["6170644","https://www.pexels.com/photo/a-person-writing-on-a-desk-calendar-6170644/"],"one item":["5876762","https://www.pexels.com/photo/apple-on-white-background-5876762/"],"two items":["8248982","https://www.pexels.com/photo/a-person-holding-a-two-apples-8248982/"],"a single word":["9733008","https://www.pexels.com/photo/word-written-on-paper-9733008/"],"thick":["906050","https://www.pexels.com/photo/close-up-photography-of-man-holding-a-rope-906050/"],"deep":["12068384","https://www.pexels.com/photo/a-woman-fetching-water-from-a-deep-well-12068384/"],"peace of mind":["2908175","https://www.pexels.com/photo/woman-meditating-in-the-outdoors-2908175/"],"half a year":["11706725","https://www.pexels.com/photo/calendar-on-wall-11706725/"],"to praise":["35745585","https://www.pexels.com/photo/teacher-encouraging-student-during-lesson-35745585/"],"to step on":["19711451","https://www.pexels.com/photo/a-person-s-feet-standing-in-the-middle-of-leaves-19711451/"],"to touch":["16770969","https://www.pexels.com/photo/hand-touching-fabric-16770969/"],"to decrease":["38782891","https://www.pexels.com/photo/financial-market-graph-with-downward-trend-38782891/"],"to dig":["8993775","https://www.pexels.com/photo/person-digging-soil-8993775/"],"to clear up (weather)":["18467531","https://www.pexels.com/photo/sunlight-shining-through-rain-clouds-18467531/"],"to leak":["8719044","https://www.pexels.com/photo/tap-with-dropping-water-8719044/"],"the real thing":["5793790","https://www.pexels.com/photo/a-person-s-hand-on-a-leather-surface-5793790/"],"unsteady on one's feet":["9304173","https://www.pexels.com/photo/a-person-balancing-on-the-rope-9304173/"],"perfectly round":["7634982","https://www.pexels.com/photo/round-figures-on-the-blue-background-with-yellow-paper-7634982/"],"sample":["38139755","https://www.pexels.com/photo/hands-presenting-fabric-swatches-for-interior-design-38139755/"],"to open (by itself)":["5692714","https://www.pexels.com/photo/photo-of-an-open-wooden-door-5692714/"],"love":["9228384","https://www.pexels.com/photo/photograph-of-a-red-heart-on-a-person-s-hand-9228384/"],"shortly":["5942143","https://www.pexels.com/photo/black-digital-clock-at-10-00-5942143/"],"to buy":["6925808","https://www.pexels.com/photo/checkout-at-the-store-6925808/"],"the past":["36510987","https://www.pexels.com/photo/collection-of-vintage-family-photos-in-box-36510987/"],"breath":["11106989","https://www.pexels.com/photo/a-man-in-winter-jacket-standing-near-the-metal-frame-11106989/"],"nephew":["6972783","https://www.pexels.com/photo/a-kid-playing-with-his-grandfather-6972783/"],"above":["6653118","https://www.pexels.com/photo/birds-flying-over-the-building-6653118/"],"memory":["16865233","https://www.pexels.com/photo/old-family-photographs-16865233/"],"fighting spirit":["4401812","https://www.pexels.com/photo/an-athlete-training-in-boxing-4401812/"],"influence":["38786013","https://www.pexels.com/photo/audience-watching-a-speaker-at-a-conference-38786013/"],"body":["13716869","https://www.pexels.com/photo/naked-back-against-black-background-13716869/"],"exit":["10547549","https://www.pexels.com/photo/close-up-of-an-exit-sign-10547549/"],"culture":["37618301","https://www.pexels.com/photo/japanese-festival-celebration-in-tokyo-37618301/"],"throat":["7298879","https://www.pexels.com/photo/close-up-photo-of-a-person-having-a-neck-pain-7298879/"],"to put down":["7241331","https://www.pexels.com/photo/cup-of-coffee-placed-on-table-7241331/"],"port town":["11189994","https://www.pexels.com/photo/town-in-front-of-harbor-11189994/"],"to listen":["5077420","https://www.pexels.com/photo/person-hearing-music-on-a-smartphone-5077420/"],"numerous":["22863388","https://www.pexels.com/photo/people-during-event-22863388/"],"to meet":["8297654","https://www.pexels.com/photo/friends-shaking-each-others-hand-8297654/"],"to go":["36683782","https://www.pexels.com/photo/person-walking-along-road-by-cliffside-36683782/"],"big":["6515716","https://www.pexels.com/photo/an-african-elephant-standing-on-a-hill-6515716/"],"outside":["41111392","https://www.pexels.com/photo/children-playing-outdoors-in-a-rural-setting-41111392/"],"below":["8158053","https://www.pexels.com/photo/a-boy-sitting-under-the-table-8158053/"],"high school":["37954361","https://www.pexels.com/photo/high-school-student-in-classroom-with-toy-project-37954361/"],"to stand up":["8871857","https://www.pexels.com/photo/a-person-leaning-on-chairs-8871857/"],"my father":["8430530","https://www.pexels.com/photo/father-and-child-8430530/"],"Mother’s Day":["7358148","https://www.pexels.com/photo/a-girl-surprising-her-mother-with-a-bouquet-of-flowers-7358148/"],"age":["25956380","https://www.pexels.com/photo/close-up-of-birthday-candles-25956380/"],"to rub":["8187649","https://www.pexels.com/photo/black-and-white-photo-of-mans-hands-8187649/"],"dream":["7445283","https://www.pexels.com/photo/a-man-sleeping-on-the-bed-7445283/"],"to split":["19659885","https://www.pexels.com/photo/chopping-wood-with-axe-19659885/"],"proportion":["7947703","https://www.pexels.com/photo/close-up-photo-of-a-piece-of-paper-with-a-pie-chart-7947703/"],"cat":["37152369","https://www.pexels.com/photo/close-up-portrait-of-a-domestic-tabby-cat-37152369/"],"morning":["11908264","https://www.pexels.com/photo/the-sun-rising-from-the-horizon-11908264/"],"tomorrow":["28353121","https://www.pexels.com/photo/a-black-and-white-calendar-with-a-pen-on-top-28353121/"],"I":["6170637","https://www.pexels.com/photo/a-woman-hand-on-her-chest-6170637/"],"shop":["10096902","https://www.pexels.com/photo/storefront-of-a-shop-10096902/"],"you":["6774166","https://www.pexels.com/photo/portrait-of-a-man-pointing-his-finger-at-camera-6774166/"],"nearby":["15811734","https://www.pexels.com/photo/houses-in-neighborhood-15811734/"],"weather":["17769805","https://www.pexels.com/photo/sun-covered-with-clouds-17769805/"],"name":["7339627","https://www.pexels.com/photo/a-woman-wearing-a-name-tag-7339627/"],"car":["2405651","https://www.pexels.com/photo/parked-car-2405651/"],"stomach":["13765763","https://www.pexels.com/photo/hand-on-a-stomach-13765763/"],"a little":["27674876","https://www.pexels.com/photo/a-woman-holding-a-plastic-bag-with-a-bunch-of-rice-27674876/"],"cold (weather)":["36398647","https://www.pexels.com/photo/snowstorm-streetscape-in-new-york-city-36398647/"],"hot (weather)":["37091517","https://www.pexels.com/photo/woman-relaxing-by-the-ocean-in-summer-sun-37091517/"],"always":["10667530","https://www.pexels.com/photo/a-white-wooden-perpetual-calendar-10667530/"],"sweet":["7653342","https://www.pexels.com/photo/sweets-scattered-around-a-text-saying-sugar-7653342/"],"to build":["14358480","https://www.pexels.com/photo/an-old-building-with-brick-wall-14358480/"],"to get up":["10608002","https://www.pexels.com/photo/young-girl-waking-up-in-bed-10608002/"],"twenty years old":["32619742","https://www.pexels.com/photo/young-woman-with-birthday-cake-celebrating-20th-32619742/"],"to teach":["8197536","https://www.pexels.com/photo/student-and-teacher-looking-at-the-blackboard-8197536/"],"daily life":["9615258","https://www.pexels.com/photo/man-coffee-morning-breakfast-9615258/"],"to answer":["8423461","https://www.pexels.com/photo/student-raising-her-hand-8423461/"],"important":["8537615","https://www.pexels.com/photo/red-and-white-warning-signage-8537615/"],"new":["6612551","https://www.pexels.com/photo/two-women-opening-a-box-6612551/"],"interesting":["33168481","https://www.pexels.com/photo/curious-child-looking-over-shoulder-outdoors-33168481/"],"very difficult":["6633418","https://www.pexels.com/photo/woman-annoyed-at-difficult-puzzles-6633418/"],"lost item":["333837","https://www.pexels.com/photo/close-up-of-keys-333837/"],"summer vacation":["20746212","https://www.pexels.com/photo/summer-vacation-on-beach-20746212/"],"something left behind":["12327578","https://www.pexels.com/photo/unrecognizable-person-walking-in-rain-under-umbrella-12327578/"],"boring":["8742650","https://www.pexels.com/photo/a-bored-student-with-her-head-resting-on-the-desk-8742650/"],"weather forecast":["32602490","https://www.pexels.com/photo/smartphone-display-with-weather-app-icon-in-focus-32602490/"],"commuter pass":["7252259","https://www.pexels.com/photo/a-person-inserting-a-ticket-7252259/"],"spring vacation":["31406969","https://www.pexels.com/photo/cherry-blossom-picnic-in-spring-park-setting-31406969/"],"younger brother":["14853026","https://www.pexels.com/photo/little-boy-holding-his-baby-brother-14853026/"],"soft":["35444777","https://www.pexels.com/photo/dreamy-sunset-through-delicate-feathers-35444777/"],"noisy":["9941174","https://www.pexels.com/photo/loudspeakers-in-room-9941174/"],"key":["14721","https://www.pexels.com/photo/gray-ikon-keys-on-brown-wooden-surface-14721/"],"second day of the month":["6170644","https://www.pexels.com/photo/a-person-writing-on-a-desk-calendar-6170644/"],"family":["35858304","https://www.pexels.com/photo/happy-family-portrait-with-parents-and-kids-35858304/"],"bag":["13870549","https://www.pexels.com/photo/close-up-of-label-on-a-leather-handbag-13870549/"],"cooked rice":["41240964","https://www.pexels.com/photo/bowl-of-steamed-rice-on-rustic-table-setting-41240964/"],"healthy":["7879913","https://www.pexels.com/photo/a-woman-running-at-the-park-7879913/"],"number":["1329292","https://www.pexels.com/photo/numbers-wall-decor-1329292/"],"university":["33327129","https://www.pexels.com/photo/university-campus-scene-with-student-walking-33327129/"],"animal":["5767203","https://www.pexels.com/photo/animals-in-the-wild-5767203/"],"human being":["569380","https://www.pexels.com/photo/people-on-street-standing-569380/"],"telephone number":["28266695","https://www.pexels.com/photo/vintage-cell-phone-28266695/"],"guest":["7820308","https://www.pexels.com/photo/a-woman-in-the-front-desk-7820308/"],"friend":["8436652","https://www.pexels.com/photo/friends-having-fun-talking-together-8436652/"],"photograph":["1226721","https://www.pexels.com/photo/close-up-shot-of-printed-photos-1226721/"],"travel":["32176403","https://www.pexels.com/photo/traveler-with-luggage-at-airport-terminal-32176403/"],"company":["7163378","https://www.pexels.com/photo/people-in-the-office-having-a-meeting-7163378/"],"dictionary":["13752245","https://www.pexels.com/photo/close-up-shot-of-open-book-13752245/"],"hospital":["9741531","https://www.pexels.com/photo/low-angle-shot-of-a-hospital-building-9741531/"],"class (lesson)":["8923076","https://www.pexels.com/photo/teacher-and-students-having-a-lesson-in-a-classroom-8923076/"],"junior high school":["5676667","https://www.pexels.com/photo/students-in-a-classroom-5676667/"],"textbook":["14071907","https://www.pexels.com/photo/little-girls-holding-their-school-textbooks-14071907/"],"study abroad":["7972653","https://www.pexels.com/photo/students-walking-on-the-campus-7972653/"],"international student":["7683694","https://www.pexels.com/photo/college-students-in-a-university-campus-7683694/"],"elementary school student":["35745614","https://www.pexels.com/photo/happy-schoolchildren-with-backpacks-and-books-35745614/"],"overseas travel":["30782813","https://www.pexels.com/photo/blue-suitcase-in-empty-airport-terminal-30782813/"],"yesterday":["36040441","https://www.pexels.com/photo/vintage-office-desk-with-retro-tools-and-machine-36040441/"],"air":["13783101","https://www.pexels.com/photo/blowing-wind-hitting-the-trees-13783101/"],"movie":["25711094","https://www.pexels.com/photo/a-person-sitting-in-a-movie-theater-25711094/"],"English language":["13752245","https://www.pexels.com/photo/close-up-shot-of-open-book-13752245/"],"far":["17214656","https://www.pexels.com/photo/scenic-view-of-distant-mountains-17214656/"],"junior high school student":["32001505","https://www.pexels.com/photo/student-studying-in-classroom-setting-32001505/"],"mobile phone":["13570141","https://www.pexels.com/photo/smartphone-on-person-s-hand-13570141/"],"that way":["13625212","https://www.pexels.com/photo/close-up-of-a-directional-sign-13625212/"],"more":["25630321","https://www.pexels.com/photo/abundance-of-coins-25630321/"],"this way":["9301837","https://www.pexels.com/photo/a-finger-pointing-the-graph-on-the-screen-9301837/"],"school":["8926635","https://www.pexels.com/photo/interior-design-of-a-school-building-8926635/"],"day after tomorrow":["28353121","https://www.pexels.com/photo/a-black-and-white-calendar-with-a-pen-on-top-28353121/"],"slowly":["7006108","https://www.pexels.com/photo/close-up-shot-of-a-walking-tortoise-7006108/"],"splendid":["21517390","https://www.pexels.com/photo/beautiful-sunset-with-mountains-21517390/"],"full":["14723657","https://www.pexels.com/photo/close-up-of-glasses-full-of-water-14723657/"],"failure":["6683394","https://www.pexels.com/photo/test-papers-and-pencil-on-the-desk-6683394/"],"straight ahead":["18460917","https://www.pexels.com/photo/flat-and-straight-road-among-fields-18460917/"],"departure":["37164527","https://www.pexels.com/photo/busy-train-station-departure-scene-37164527/"],"clearly":["3550655","https://www.pexels.com/photo/clear-glass-window-3550655/"],"to cross":["911760","https://www.pexels.com/photo/photo-of-people-walking-on-pedestrian-crossing-911760/"],"to divide":["27067955","https://www.pexels.com/photo/close-up-of-a-woman-cutting-a-slice-of-cake-with-a-fork-and-a-knife-27067955/"],"to laugh":["5848919","https://www.pexels.com/photo/laughing-friends-sitting-inside-a-bathtub-5848919/"],"to understand":["11605252","https://www.pexels.com/photo/close-up-photo-of-an-illuminated-light-bulb-held-by-a-person-11605252/"],"a small amount":["27098285","https://www.pexels.com/photo/close-up-of-a-pile-of-salt-27098285/"],"discount":["7966577","https://www.pexels.com/photo/close-up-photograph-of-a-blank-tag-7966577/"],"ratio":["7947703","https://www.pexels.com/photo/close-up-photo-of-a-piece-of-paper-with-a-pie-chart-7947703/"],"history":["8671545","https://www.pexels.com/photo/collection-of-old-coins-and-artifacts-8671545/"],"practice":["7570768","https://www.pexels.com/photo/boy-being-teached-by-a-music-teacher-7570768/"],"contact":["4524370","https://www.pexels.com/photo/a-cellphone-with-screen-on-in-close-up-photography-4524370/"],"reason":["6069239","https://www.pexels.com/photo/law-enforcement-agents-studying-a-criminal-case-6069239/"],"ideal":["35546258","https://www.pexels.com/photo/35546258/"],"absence from home":["5259459","https://www.pexels.com/photo/abandoned-building-with-wooden-board-5259459/"],"theory":["22690751","https://www.pexels.com/photo/close-up-of-complicated-equations-written-on-a-blackboard-22690751/"],"sound recording":["13521352","https://www.pexels.com/photo/microphone-in-a-studio-13521352/"],"to turn around":["7544903","https://www.pexels.com/photo/a-close-up-shot-of-an-elderly-man-looking-over-shoulder-7544903/"],"middle":["12753820","https://www.pexels.com/photo/shot-of-laptop-with-stock-images-website-opened-12753820/"],"to protect":["19588193","https://www.pexels.com/photo/close-up-of-a-woman-standing-under-a-clear-umbrella-during-rain-19588193/"],"south":["17184739","https://www.pexels.com/photo/compass-on-the-background-of-the-map-travel-concept-route-planning-find-your-direction-in-life-17184739/"],"to be on time":["16736216","https://www.pexels.com/photo/people-on-platform-near-train-16736216/"],"to be visible":["10599784","https://www.pexels.com/photo/a-person-holding-binoculars-10599784/"],"to welcome":["8292893","https://www.pexels.com/photo/a-couple-putting-a-welcome-mat-at-the-entrance-of-their-house-8292893/"],"long ago":["25811136","https://www.pexels.com/photo/vintage-analog-photographs-25811136/"],"to find":["4144768","https://www.pexels.com/photo/close-up-photo-of-magnifying-glass-on-blue-surface-4144768/"],"son":["4039177","https://www.pexels.com/photo/mother-and-son-4039177/"],"order or command":["32545976","https://www.pexels.com/photo/dynamic-orchestra-conductor-leading-performance-32545976/"],"problem":["9945960","https://www.pexels.com/photo/rope-tied-in-a-knot-9945960/"],"purpose":["6540720","https://www.pexels.com/photo/archer-aiming-on-an-archery-target-6540720/"],"role":["14999102","https://www.pexels.com/photo/actors-performing-on-a-stage-14999102/"],"to rest":["7406034","https://www.pexels.com/photo/a-woman-lying-on-a-hammock-and-resting-7406034/"],"promise":["5871524","https://www.pexels.com/photo/hands-doing-pinky-promise-5871524/"],"famous":["22809328","https://www.pexels.com/photo/photographers-taking-pictures-of-a-celebrity-arriving-at-an-event-22809328/"],"preparation":["29145236","https://www.pexels.com/photo/chef-preparing-ingredients-in-modern-kitchen-29145236/"],"reservation":["5745045","https://www.pexels.com/photo/small-signage-from-restaurants-and-cafes-5745045/"],"schedule":["6690858","https://www.pexels.com/photo/close-up-of-a-weekly-planner-6690858/"],"to be delighted":["8637927","https://www.pexels.com/photo/a-joyful-woman-smiling-8637927/"],"to be useful":["4061216","https://www.pexels.com/photo/helping-hands-4061216/"],"caution":["13485831","https://www.pexels.com/photo/close-up-photo-of-a-street-warning-signage-13485831/"],"worry":["7699295","https://www.pexels.com/photo/a-woman-in-beige-sweater-touching-her-bruised-face-7699295/"],"savings":["9660","https://www.pexels.com/photo/piggy-bank-with-coins-9660/"],"experience":["40751607","https://www.pexels.com/photo/skilled-craftsman-working-in-leather-workshop-40751607/"],"method":["36817947","https://www.pexels.com/photo/hands-flipping-through-a-recipe-book-36817947/"],"overtime work":["36713432","https://www.pexels.com/photo/woman-working-late-at-office-desk-with-computer-36713432/"],"information":["5900027","https://www.pexels.com/photo/a-woman-working-at-a-desk-5900027/"],"foreigner":["36729298","https://www.pexels.com/photo/cheerful-tourists-exploring-the-city-with-map-36729298/"],"economy":["38782891","https://www.pexels.com/photo/financial-market-graph-with-downward-trend-38782891/"],"bank":["11251720","https://www.pexels.com/photo/photograph-of-the-facade-of-a-bank-11251720/"],"as expected":["5310455","https://www.pexels.com/photo/yellow-sticky-note-on-a-white-surface-5310455/"],"absolutely":["4964991","https://www.pexels.com/photo/a-close-up-shot-of-a-person-doing-a-thumbs-up-4964991/"],"trigger or starting point":["2470050","https://www.pexels.com/photo/men-on-starting-line-2470050/"],"firmly":["5716053","https://www.pexels.com/photo/a-firm-handshake-5716053/"],"entirely":["4245011","https://www.pexels.com/photo/unfinished-jigsaw-puzzle-on-table-4245011/"],"carelessly":["36136791","https://www.pexels.com/photo/spilled-coffee-incident-on-table-with-book-36136791/"],"absence from class":["28862351","https://www.pexels.com/photo/abandoned-classroom-with-damaged-desk-and-papers-28862351/"],"result":["6683393","https://www.pexels.com/photo/test-paper-and-pencil-on-a-desk-6683393/"],"proactive":["8419169","https://www.pexels.com/photo/a-student-participating-in-class-8419169/"],"right away":["12585940","https://www.pexels.com/photo/an-athlete-in-a-sprint-race-starting-position-12585940/"],"talent scout":["3763870","https://www.pexels.com/photo/professional-athletes-watching-video-on-smartphone-3763870/"],"in the blink of an eye":["39842771","https://www.pexels.com/photo/39842771/"],"score":["40329030","https://www.pexels.com/photo/indoor-soccer-match-scoreboard-and-equipment-scene-40329030/"],"takeout":["8165227","https://www.pexels.com/photo/a-close-up-shot-of-a-person-eating-food-from-a-takeaway-container-8165227/"],"software (short form)":["34803966","https://www.pexels.com/photo/close-up-of-computer-screen-with-code-displayed-34803966/"],"host":["29708241","https://www.pexels.com/photo/engaging-presentation-with-microphone-on-stage-29708241/"],"French horn":["35255477","https://www.pexels.com/photo/vintage-brass-horn-instrument-on-white-background-35255477/"],"milk":["6800927","https://www.pexels.com/photo/a-person-holding-a-glass-of-milk-6800927/"],"class":["5676667","https://www.pexels.com/photo/students-in-a-classroom-5676667/"],"test":["6684211","https://www.pexels.com/photo/a-person-writing-on-paper-while-cheating-6684211/"],"coin":["35431750","https://www.pexels.com/photo/close-up-of-coins-in-a-textured-metal-bowl-35431750/"],"animation":["34411122","https://www.pexels.com/photo/professional-animation-studio-workspace-34411122/"],"address":["6347882","https://www.pexels.com/photo/envelope-parcels-with-address-on-paper-6347882/"],"album":["4482872","https://www.pexels.com/photo/music-albums-in-a-shop-4482872/"],"moral standards":["8666812","https://www.pexels.com/photo/man-using-vintage-scales-8666812/"],"accent":["36917947","https://www.pexels.com/photo/podcaster-in-studio-with-microphone-setup-36917947/"],"inflation":["19867469","https://www.pexels.com/photo/food-inflation-is-a-concern-for-consumers-19867469/"],"catalog":["9247609","https://www.pexels.com/photo/open-books-and-pages-9247609/"],"part-time job":["36729734","https://www.pexels.com/photo/barista-serving-customer-at-coffee-shop-36729734/"],"quiz":["11183364","https://www.pexels.com/photo/question-and-answer-letters-and-an-exclamation-and-question-marks-11183364/"],"photocopy":["9574509","https://www.pexels.com/photo/printer-and-a-computer-in-an-office-9574509/"],"system":["4425112","https://www.pexels.com/photo/anonymous-person-working-on-computer-in-office-4425112/"],"style":["37849619","https://www.pexels.com/photo/stylish-urban-fashion-shoot-with-trendy-outfit-37849619/"],"stereo":["28771661","https://www.pexels.com/photo/vintage-stereo-system-with-speakers-28771661/"],"stress":["6837654","https://www.pexels.com/photo/anxious-employee-holding-documents-6837654/"],"sports":["9945028","https://www.pexels.com/photo/an-image-of-sports-gear-and-equipment-9945028/"],"trousers":["33055332","https://www.pexels.com/photo/casual-fashion-two-people-in-comfortable-pants-33055332/"],"center":["32267578","https://www.pexels.com/photo/precision-darts-hitting-the-target-bullseye-32267578/"],"TV personality":["18999534","https://www.pexels.com/photo/speaker-by-screen-during-presentation-18999534/"],"type":["8108247","https://www.pexels.com/photo/different-types-of-uncooked-pasta-8108247/"],"timing":["6289070","https://www.pexels.com/photo/crop-person-timing-stopwatch-against-cash-and-credit-card-illustration-6289070/"],"opportunity":["5825395","https://www.pexels.com/photo/crop-person-opening-building-door-in-sunlight-5825395/"],"channel":["14770614","https://www.pexels.com/photo/tv-remote-controller-in-close-up-shot-14770614/"],"challenge":["37554684","https://www.pexels.com/photo/focused-rock-climber-on-a-sunny-day-out-37554684/"],"check":["8850721","https://www.pexels.com/photo/red-check-mark-in-a-box-8850721/"],"design":["4189611","https://www.pexels.com/photo/graphic-designer-at-work-4189611/"],"drive":["1073031","https://www.pexels.com/photo/person-driving-car-1073031/"],"drama":["12165875","https://www.pexels.com/photo/people-performing-on-theater-stage-12165875/"],"news":["6236050","https://www.pexels.com/photo/photo-of-a-newspaper-6236050/"],"hint":["7319068","https://www.pexels.com/photo/photo-of-cryptic-character-codes-and-magnifying-glass-on-table-top-7319068/"],"video":["11329816","https://www.pexels.com/photo/close-up-photo-of-a-video-camera-11329816/"],"plus":["8617701","https://www.pexels.com/photo/a-little-girl-giving-two-thumbs-up-8617701/"],"plan":["8482829","https://www.pexels.com/photo/hands-holding-a-floor-plan-8482829/"],"button":["5119776","https://www.pexels.com/photo/close-up-shot-of-buttons-5119776/"],"project":["36765627","https://www.pexels.com/photo/creative-team-planning-project-in-modern-office-36765627/"],"printout":["8533220","https://www.pexels.com/photo/high-angle-shot-of-white-printer-paper-8533220/"],"program":["7988086","https://www.pexels.com/photo/a-person-doing-computer-programming-7988086/"],"poster":["3052727","https://www.pexels.com/photo/posters-on-wall-3052727/"],"minus":["16613920","https://www.pexels.com/photo/first-grade-student-16613920/"],"list":["16791349","https://www.pexels.com/photo/hand-written-checklist-16791349/"],"yogurt":["8892364","https://www.pexels.com/photo/a-top-view-of-a-yogurt-bowl-8892364/"],"rhythm":["6270267","https://www.pexels.com/photo/person-playing-drums-6270267/"],"receipt":["7680330","https://www.pexels.com/photo/paper-money-and-bills-on-white-surface-7680330/"],"rule":["12468166","https://www.pexels.com/photo/soccer-assistant-referee-holding-flag-12468166/"],"level":["4981785","https://www.pexels.com/photo/a-person-using-spirit-level-4981785/"],"report":["7109203","https://www.pexels.com/photo/person-holding-a-printed-paper-7109203/"],"Olympics":["411990","https://www.pexels.com/photo/modern-runner-stadium-with-empty-seats-411990/"],"captain":["23020751","https://www.pexels.com/photo/ferry-captain-with-instrument-23020751/"],"internet":["28348054","https://www.pexels.com/photo/smart-home-wireless-network-router-device-28348054/"],"genre":["11406589","https://www.pexels.com/photo/books-on-shelves-in-the-library-11406589/"],"jazz":["30592885","https://www.pexels.com/photo/jazz-musician-playing-saxophone-in-club-30592885/"],"staff":["7180980","https://www.pexels.com/photo/people-working-together-7180980/"]}
+;
+  let currentClue=null, generation=0, request=null;
+  const photoCache=new Map();
+  function pictureMessage(key){
+    const label=document.createElement('span');label.dataset.t=key;label.textContent=t(key);
+    $('picture').replaceChildren(label);
+  }
+  async function displayPicture(hint){
+    if(hint===currentClue)return;
+    currentClue=hint;
+    const token=++generation;
+    request?.abort();request=new AbortController();
+    pictureMessage('loading');
+    const item=pictureCatalog[hint];
+    const backup=item?{src:'https://images.pexels.com/photos/'+item[0]+'/pexels-photo-'+item[0]+'.jpeg?auto=compress&cs=tinysrgb&w=640',link:item[1],credit:'Pexels'}:null;
+    const show=async(photo)=>{
+      if(!photo||token!==generation)return false;
+      const img=new Image();
+      img.dataset.aria='photo';img.alt=t('photo');
+      img.src=photo.src;
+      try{await img.decode();}catch{return false;}
+      if(token!==generation)return false;
+      const link=document.createElement('a');link.href=photo.link;link.target='_blank';
+      link.rel='noopener noreferrer';link.textContent=photo.credit;
+      $('picture').replaceChildren(img,link);return true;
+    };
+    const fallback=show(backup);
+    let live=null;
+    if(location.protocol.startsWith('http') && location.search.includes('photos=live')){
+      if(photoCache.has(hint))live=photoCache.get(hint);
+      else try{
+        const response=await fetch('/api/photo?q='+encodeURIComponent(hint),{signal:request.signal});
+        if(response.ok){live=await response.json();if(live?.src)photoCache.set(hint,live);}
+      }catch{}
+    }
+    const defaultShown=await fallback;
+    if(live && await show(live))return;
+    if(!defaultShown && token===generation){
+      pictureMessage('noimage');
+      const a=document.createElement('a');a.href='https://o-dan.net/en/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='O-DAN';$('picture').append(a);
+    }
+  }
+
   function isCorrect(board){
     if(!board.hint)return false;
     let answer=board.answer;
@@ -865,7 +926,7 @@
   }
   function render(){
     if(!state)return;
-    displayPicture(state.imageUrl||'');
+    displayPicture(state.hint);
     $('script').value=state.script||'hira';
     $('group').value=state.group==='semi'?'voiced':state.group;
     $('word-hint').textContent=state.hint||'';
@@ -876,7 +937,7 @@
     const cards=Object.entries(state.cards), sheet=$('sheet');
     const correct=isCorrect(state);
     sheet.classList.toggle('correct',correct);
-    $('score').textContent=correct?'Correct!':'';
+    $('score').textContent=correct?t('correct'):'';
     $('roman').setAttribute('aria-pressed',String(!!state.roman));
     const readings=state.roman?cardReadings(state):{};
     if(sheet.children.length!==state.slots){
@@ -907,20 +968,20 @@
       el.style.setProperty('--dx',(index*7%17)+'px');
       el.style.setProperty('--dy',(index*11%25)+'px');
       el.style.setProperty('--tilt',(index*3%9-4)+'deg');
-      el.setAttribute('aria-label',(c.slot<0?'Outside the slots':c.slot===0?'Table':'Slot '+c.slot)+', '+glyph);
+      el.setAttribute('aria-label',(c.slot<0?t('loose'):c.slot===0?t('table'):t('slots')+' '+c.slot)+', '+glyph);
       el.style.order=c.slot===-1?String(c.order??index):'';
       const parent=c.slot<0?$('outside'):c.slot===0?document.querySelector('.tray'):sheet.children[c.slot-1];
       if(el.parentNode!==parent)parent.append(el);
     }
   }
   function localSet(data){state=normalize(data);render();}
-  async function syncState(data){localSet(data);if(db&&roomId&&dbOps){try{await dbOps.set(dbOps.ref(db,'rooms/'+roomId),data);}catch(e){toast('Could not save: '+e.message);}}}
+  async function syncState(data){localSet(data);if(db&&roomId&&dbOps){try{await dbOps.set(dbOps.ref(db,'rooms/'+roomId),data);}catch(e){toast(t('error'));}}}
   async function editCards(change){
     if(!roomId||!dbOps){change(state);render();return;}
     try{await dbOps.runTransaction(dbOps.ref(db,'rooms/'+roomId),data=>{
       if(!data)return;
       data=normalize(data);return change(data)?data:undefined;
-    });}catch(e){toast('Connection error: '+e.message);}
+    });}catch(e){toast(t('error'));}
   }
   function moveCard(id,from,ch,to,before=null){
     editCards(data=>{
@@ -940,61 +1001,72 @@
     });
   }
   function startDrag(e,id){
-    if(localDrag||e.button!==0)return;
-    const el=e.currentTarget, c=state.cards[id], from=c.slot, ch=c.ch;
-    const pointer=e.pointerId, startX=e.clientX,startY=e.clientY;
-    const board=$('board'), bounds=el.getBoundingClientRect();
-    const offsetX=startX-bounds.left, offsetY=startY-bounds.top;
-    let ghost=null,target=null;
-    const listeners=new AbortController(), options={signal:listeners.signal};
-    e.preventDefault();
-    localDrag=id;
-    function hit(ev){
-      const x=ev.clientX,y=ev.clientY;
-      const node=document.elementFromPoint(x,y);
-      if(!board.contains(node))return null;
-      const direct=node.closest('.slot,#found-zone,#outside');
-      if(direct)return direct;
-      // Snap small gaps and the sheet padding to the closest numbered cell.
-      let nearest=null, limit=20;
+    if(localDrag || e.button!==0 || !e.isPrimary)return;
+    const el=e.currentTarget, card=state.cards[id], from=card.slot, ch=card.ch;
+    const pointer=e.pointerId, board=$('board'), bounds=el.getBoundingClientRect();
+    const startX=e.clientX,startY=e.clientY;
+    const listeners=new AbortController(), options={signal:listeners.signal,capture:true};
+    let ghost=null,highlight=null,frame=0,x=startX,y=startY;
+    localDrag=id;e.preventDefault();
+    function targetAt(x,y){
+      const boardRect=board.getBoundingClientRect();
+      // Allow a finger to land just beyond the board edge.
+      const slack=e.pointerType==='mouse'?5:14;
+      if(x<boardRect.left-slack || x>boardRect.right+slack || y<boardRect.top-slack || y>boardRect.bottom+slack)return null;
+      x=Math.max(boardRect.left+1,Math.min(x,boardRect.right-1));
+      y=Math.max(boardRect.top+1,Math.min(y,boardRect.bottom-1));
+      if(x>=$('found-zone').getBoundingClientRect().left)return $('found-zone');
+      if(y>=$('outside').getBoundingClientRect().top)return $('outside');
+      let best=null,shortest=Infinity;
       for(const cell of $('sheet').children){
-        const rect=cell.getBoundingClientRect();
-        const distance=Math.hypot(Math.max(rect.left-x,0,x-rect.right),Math.max(rect.top-y,0,y-rect.bottom));
-        if(distance<limit){limit=distance;nearest=cell;}
+        const r=cell.getBoundingClientRect();
+        const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+        if(d<shortest){shortest=d;best=cell;}
       }
-      return nearest||$('outside');
+      return best;
     }
-    function moved(ev){return Math.hypot(ev.clientX-startX,ev.clientY-startY)>=4;}
-    function move(ev){
-      if(ev.pointerId!==pointer||(!ghost&&!moved(ev)))return;
+    function paint(){
+      frame=0;
       if(!ghost){
-        ghost=el.cloneNode(true);ghost.classList.add('ghost');
+        ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.removeAttribute('id');
         ghost.style.width=bounds.width+'px';ghost.style.height=bounds.height+'px';
-        ghost.style.transform='none';ghost.setAttribute('aria-hidden','true');
-        ghost.tabIndex=-1;document.body.append(ghost);el.classList.add('drag-source');
+        ghost.style.transform='none';ghost.tabIndex=-1;ghost.setAttribute('aria-hidden','true');
+        document.body.append(ghost);el.classList.add('drag-source');
       }
-      ghost.style.left=(ev.clientX-offsetX)+'px';ghost.style.top=(ev.clientY-offsetY)+'px';
-      target?.classList.remove('target');target=hit(ev);target?.classList.add('target');
+      ghost.style.left=(x-startX+bounds.left)+'px';ghost.style.top=(y-startY+bounds.top)+'px';
+      const target=targetAt(x,y);
+      if(highlight!==target){highlight?.classList.remove('target');highlight=target;highlight?.classList.add('target');}
+    }
+    function finish(){
+      listeners.abort();cancelAnimationFrame(frame);localDrag=null;
+      if(board.hasPointerCapture(pointer))board.releasePointerCapture(pointer);
+      ghost?.remove();highlight?.classList.remove('target');el.classList.remove('drag-source');
     }
     function end(ev){
-      if(ev.pointerId!==undefined&&ev.pointerId!==pointer)return;
-      const dragged=ghost||moved(ev);
-      listeners.abort();localDrag=null;
-      if(board.hasPointerCapture(pointer))board.releasePointerCapture(pointer);
-      target?.classList.remove('target');ghost?.remove();el.classList.remove('drag-source');
+      if(ev.pointerId!==undefined && ev.pointerId!==pointer)return;
+      finish();
       if(ev.type!=='pointerup')return;
-      if(dragged){
-        const dest=hit(ev);
-        if(dest){
-          const before=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.card')?.dataset.card;
-          moveCard(id,from,ch,Number(dest.dataset.slot||0),before);
-        }
-      }
+      const dest=targetAt(ev.clientX,ev.clientY);
+      if(!dest)return;
+      const to=Number(dest.dataset.slot||0);
+      if(to===from && (from!==-1 || Math.hypot(ev.clientX-startX,ev.clientY-startY)<4))return;
+      const before=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.card')?.dataset.card;
+      moveCard(id,from,ch,to,before);
     }
-    window.addEventListener('pointermove',move,options);
+    window.addEventListener('pointermove',ev=>{
+      if(ev.pointerId!==pointer)return;
+      x=ev.clientX;y=ev.clientY;
+      if(!frame && Math.hypot(x-startX,y-startY)>2)frame=requestAnimationFrame(paint);
+    },options);
+    window.addEventListener('keydown',ev=>{
+      if(ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+      const to=ev.code==='Space'||ev.key===' '?0:ev.key==='0'?-1:/^[1-7]$/.test(ev.key)?Number(ev.key):null;
+      if(to===null||to>state.slots)return;
+      ev.preventDefault();finish();if(to!==from)moveCard(id,from,ch,to);
+    },options);
     for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,end,options);
     board.addEventListener('lostpointercapture',ev=>{if(ev.target===board)end(ev);},options);
-    try{board.setPointerCapture(pointer);}catch{/* Window listeners still track the pointer. */}
+    try{board.setPointerCapture(pointer);}catch{}
   }
   $('script').addEventListener('change',e=>syncState(generate(state.group,state.count,e.target.value)));
   $('slots').addEventListener('change',e=>{
@@ -1008,10 +1080,10 @@
   });
   $('group').addEventListener('change',e=>syncState(generate(e.target.value,state.count)));
   $('count').addEventListener('change',e=>syncState(generate($('group').value,+e.target.value)));
-  $('reset').addEventListener('click',()=>{syncState(generate(state.group,state.count));toast('New word ready.');});
+  $('reset').addEventListener('click',()=>{syncState(generate(state.group,state.count));toast(t('ready'));});
   $('shuffle').addEventListener('click',()=>{
     const st=clon(state), cards=Object.values(st.cards);
-    shuffled(cards).forEach((c,i)=>{c.slot=-1;c.order=i;});syncState(st);toast('Cards shuffled.');
+    shuffled(cards).forEach((c,i)=>{c.slot=-1;c.order=i;});syncState(st);toast(t('mixed'));
   });
   function showFaces(roman){
     editCards(data=>{
@@ -1022,7 +1094,7 @@
   }
   $('all-open').addEventListener('click',()=>showFaces(false));
   $('roman').addEventListener('click',()=>showFaces(true));
-  function setStatus(msg,isOnline){$('status').textContent=msg;$('status-dot').classList.toggle('online',!!isOnline);}
+  function setStatus(msg,isOnline){$('status').dataset.t=msg;$('status').textContent=t(msg);$('status-dot').classList.toggle('online',!!isOnline);}
   function inviteUrl(){
     if(!roomId||!firebaseConfig)return '';
     const url=new URL(location.href);url.hash='room='+roomId+'&cfg='+b64enc(firebaseConfig);return url.href;
@@ -1035,21 +1107,21 @@
     if(s.startsWith('const firebaseConfig')){const m=s.match(/\{[\s\S]*?\}/);if(m)s=m[0];}
     s=s.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g,'$1"$2"$3').replace(/,\s*}/g,'}');
     let config;
-    try{config=JSON.parse(s);}catch{throw Error('Enter valid JSON with double quotes around keys and string values.');}
-    if(!config.apiKey||!config.authDomain||!config.databaseURL||!config.projectId||!config.appId)throw Error('Required fields: apiKey, authDomain, databaseURL, projectId and appId.');
+    try{config=JSON.parse(s);}catch{throw Error(t('json'));}
+    if(!config.apiKey||!config.authDomain||!config.databaseURL||!config.projectId||!config.appId)throw Error(t('required'));
     return config;
   }
   $('save-config').addEventListener('click',()=>{
-    try{firebaseConfig=parseConfig();localStorage.setItem('hd_firebase_config',JSON.stringify(firebaseConfig));$('room-error').textContent='';toast('Settings saved. You can now create a shared room.');}
-    catch(e){$('room-error').textContent=e.message;}
+    try{firebaseConfig=parseConfig();localStorage.setItem('hd_firebase_config',JSON.stringify(firebaseConfig));$('room-error').textContent='';toast(t('saved'));}
+    catch(e){$('room-error').textContent=[t('json'),t('required'),t('invalid'),t('missing')].includes(e.message)?e.message:t('error');}
   });
   $('create-room').addEventListener('click',async()=>{
     try{
       firebaseConfig=parseConfig();localStorage.setItem('hd_firebase_config',JSON.stringify(firebaseConfig));$('room-error').textContent='';
       const newRoomId=safeRandomId();$('create-room').disabled=true;await joinRoom(newRoomId,firebaseConfig,true);
       const link=inviteUrl();$('invitebox').style.display='block';$('invitebox').textContent=link;
-      toast('Room created. Share the address in your browser to invite a student.');
-    }catch(e){$('room-error').textContent=e.message;setStatus('Offline · Local practice',false);}finally{$('create-room').disabled=false;}
+      toast(t('created'));
+    }catch(e){$('room-error').textContent=[t('json'),t('required'),t('invalid'),t('missing')].includes(e.message)?e.message:t('error');setStatus('local',false);}finally{$('create-room').disabled=false;}
   });
   async function firebaseSDK(){
     // Firebase is loaded only for online mode; offline preview needs no external requests.
@@ -1058,8 +1130,8 @@
     return {app:a,auth:b,db:c};
   }
   async function joinRoom(id,config,create){
-    if(!/^[a-f0-9]{36}$/.test(id))throw Error('This room link contains an invalid room ID.');
-    setStatus('Connecting…',false);
+    if(!/^[a-f0-9]{36}$/.test(id))throw Error(t('invalid'));
+    setStatus('connecting',false);
     const sdk=await firebaseSDK();
     if(unsubscribe){unsubscribe();unsubscribe=null;}
     // Reinitialize only when app config changes.
@@ -1073,16 +1145,16 @@
     const roomRef=sdk.db.ref(db,`rooms/${id}`);
     const current=await sdk.db.get(roomRef);
     if(!current.exists()){
-      if(!create)throw Error('Room not found. Ask your teacher for a new room link.');
+      if(!create)throw Error(t('missing'));
       await sdk.db.set(roomRef, state||generate());
     }
     unsubscribe=sdk.db.onValue(roomRef,snapshot=>{
       if(snapshot.exists()&&snapshot.val()?.cards){
-        localSet(snapshot.val());setStatus('Shared practice',true);
+        localSet(snapshot.val());setStatus('share',true);
       }
-    },error=>{setStatus('Connection error',false);toast(error.message)});
+    },error=>{setStatus('error',false);toast(t("error"))});
     history.replaceState(null,'',location.pathname+location.search+'#room='+id+'&cfg='+b64enc(config));
-    setStatus('Shared practice',true);
+    setStatus('share',true);
     $('room-modal').close();
   }
   async function startup(){
@@ -1091,9 +1163,10 @@
     try{
       const frag=new URLSearchParams(location.hash.slice(1));
       const id=frag.get('room'),configParam=frag.get('cfg');
-      if(id&&configParam){const config=b64dec(configParam);firebaseConfig=config;await joinRoom(id,config,false);toast('You joined the room.');}
-    }catch(e){setStatus('Local practice',false);toast('Could not connect: '+e.message);console.error(e);}
+      if(id&&configParam){const config=b64dec(configParam);firebaseConfig=config;await joinRoom(id,config,false);toast(t('joined'));}
+    }catch(e){setStatus('local',false);toast(t('error'));console.error(e);}
   }
+  applyPrefs();
   startup();
 </script>
 </body>
